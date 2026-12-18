@@ -3,143 +3,278 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="claude:search" content="Jojotemutrust is a pretend online shop for made-up treats: wagyu beef and squishy salted butter dumplings. Click a squishy dumpling to squish it, add items to a pretend basket, and see the joke checkout. It is a fun, fake school project shop with Jojo Coins, no real money and no payment.">
-<title>Jojotemutrust - the pretend shop</title>
+<meta name="claude:search" content="Jojotemutrust is a pretend online shop full of squishy products: squishy dumplings, bread, donuts, mochi, cupcakes, cheese and wagyu beef. Search, filter by category, sort by price, add to a basket and squish the products. It is a joke school project shop using Jojo Coins, with no real money.">
+<title>Jojotemutrust - the squishy shop</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Arial, sans-serif; background: #0b1538; color: #eaf4ff; min-height: 100vh; }
-  header { background: #142356; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #4fd1ff; flex-wrap: wrap; gap: 10px; }
-  .logo { font-size: 26px; font-weight: bold; color: #7ff7ff; letter-spacing: 1px; }
-  .cart { background: #ffcf5a; color: #0b1538; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; border: none; font-size: 16px; }
-  .banner { text-align: center; padding: 26px 16px 8px; }
-  .banner h1 { margin: 0 0 6px; font-size: 34px; }
-  .banner p { margin: 0; color: #9ad7ff; }
-  .fake { display: inline-block; margin-top: 12px; background: #ff5577; color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 14px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; padding: 24px; max-width: 1000px; margin: 0 auto; }
-  .card { background: #142356; border-radius: 16px; padding: 18px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
-  .card h2 { font-size: 20px; margin: 8px 0 4px; }
-  .card .desc { color: #bcd7f5; font-size: 14px; min-height: 52px; }
-  .price { color: #ffcf5a; font-weight: bold; font-size: 18px; margin: 8px 0; }
-  .pic { height: 170px; display: flex; align-items: center; justify-content: center; }
-  .btn { background: #4fd1ff; color: #0b1538; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px; }
-  .btn:hover { background: #9ff0ff; }
-  .squish { cursor: pointer; transition: transform 0.15s; }
-  .squish:active { transform: scale(0.8, 0.6); }
-  .hint { font-size: 13px; color: #9ad7ff; margin-top: 6px; }
-  #basket { max-width: 600px; margin: 0 auto 30px; background: #142356; border-radius: 16px; padding: 16px 22px; display: none; }
-  #basket h3 { margin-top: 0; }
-  footer { text-align: center; color: #6f8bc0; font-size: 13px; padding: 20px; }
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #ffcf5a; color: #0b1538; padding: 12px 18px; border-radius: 12px; font-weight: bold; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #eef2f8; color: #1d2433; }
+  header { background: #131d3d; color: #fff; display: flex; align-items: center; gap: 14px; padding: 12px 18px; position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+  .logo { font-weight: 900; font-size: 22px; color: #7ff7ff; letter-spacing: 1px; white-space: nowrap; }
+  .search { flex: 1; min-width: 180px; display: flex; }
+  .search input { flex: 1; padding: 10px 12px; border: none; border-radius: 8px 0 0 8px; font-size: 15px; }
+  .search button { border: none; background: #ffb84d; padding: 0 16px; border-radius: 0 8px 8px 0; font-weight: bold; cursor: pointer; }
+  .basket-btn { background: #ffb84d; color: #131d3d; border: none; border-radius: 8px; padding: 10px 14px; font-weight: bold; cursor: pointer; font-size: 15px; white-space: nowrap; }
+  .strip { background: #1d2c5c; color: #c8e8ff; text-align: center; font-size: 13px; padding: 7px; }
+  .layout { display: grid; grid-template-columns: 210px 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: 0 auto; }
+  aside { background: #fff; border-radius: 12px; padding: 14px; height: fit-content; position: sticky; top: 90px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  aside h4 { margin: 4px 0 8px; font-size: 14px; color: #5a6480; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cat { display: block; width: 100%; text-align: left; border: none; background: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 15px; color: #1d2433; }
+  .cat.on, .cat:hover { background: #e4ecff; color: #1a3fb5; font-weight: bold; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #ccd3e3; font-size: 14px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .top b { font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; transition: transform 0.15s, box-shadow 0.15s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+  .pic { position: relative; background: linear-gradient(160deg, #f6f9ff, #e8efff); height: 180px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .pic svg { width: 150px; height: 150px; transition: transform 0.12s; }
+  .pic.squish svg { animation: squish 0.35s; }
+  @keyframes squish { 0% { transform: scale(1); } 30% { transform: scale(1.15, 0.7); } 60% { transform: scale(0.92, 1.08); } 100% { transform: scale(1); } }
+  .badge { position: absolute; top: 10px; left: 10px; background: #ff5b7f; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 6px; }
+  .badge.new { background: #22c55e; }
+  .info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .name { font-weight: bold; font-size: 15px; line-height: 1.25; }
+  .stars { color: #f5a623; font-size: 13px; }
+  .stars span { color: #6b7388; margin-left: 4px; }
+  .price { font-size: 19px; font-weight: 900; color: #1d2433; }
+  .price small { font-size: 12px; font-weight: normal; color: #6b7388; }
+  .squish-count { font-size: 12px; color: #6b7388; }
+  .add { margin-top: auto; background: #ffb84d; border: none; border-radius: 20px; padding: 9px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .add:hover { background: #ffc978; }
+  .empty { grid-column: 1 / -1; text-align: center; color: #6b7388; padding: 40px; }
+  .drawer { position: fixed; top: 0; right: -420px; width: 380px; max-width: 95vw; height: 100vh; background: #fff; box-shadow: -6px 0 22px rgba(0,0,0,0.2); transition: right 0.25s; z-index: 20; display: flex; flex-direction: column; }
+  .drawer.open { right: 0; }
+  .drawer header { position: static; }
+  .drawer .body { padding: 16px; overflow-y: auto; flex: 1; }
+  .line { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef1f7; }
+  .line .mini { width: 52px; height: 52px; flex-shrink: 0; }
+  .line .lname { flex: 1; font-size: 14px; font-weight: bold; }
+  .qty { display: flex; align-items: center; gap: 6px; }
+  .qty button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ccd3e3; background: #fff; cursor: pointer; font-size: 16px; }
+  .drawer .foot { padding: 16px; border-top: 1px solid #eef1f7; }
+  .drawer .foot button { width: 100%; background: #22c55e; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
+  .close { background: none; border: none; color: #fff; font-size: 26px; cursor: pointer; }
+  #veil { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; z-index: 15; }
+  #veil.on { display: block; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #131d3d; color: #fff; padding: 12px 18px; border-radius: 12px; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 30; font-size: 14px; }
+  footer { text-align: center; color: #6b7388; font-size: 12px; padding: 22px; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
 </style>
 </head>
 <body>
+
 <header>
   <div class="logo">JOJOTEMUTRUST</div>
-  <button class="cart" id="cartBtn">Basket (<span id="count">0</span>)</button>
+  <div class="search"><input id="q" placeholder="Search squishy things..."><button id="go">Search</button></div>
+  <button class="basket-btn" id="openBasket">Basket (<span id="count">0</span>)</button>
 </header>
+<div class="strip">Joke shop: every product is pretend and paid in Jojo Coins. Nothing is really for sale.</div>
 
-<section class="banner">
-  <h1>Welcome to the Pretend Shop!</h1>
-  <p>Premium treats that do not exist. Paid in Jojo Coins (not real money).</p>
-  <span class="fake">JOKE SHOP - NOTHING IS REALLY FOR SALE</span>
-</section>
+<div class="layout">
+  <aside>
+    <h4>Categories</h4>
+    <div id="cats"></div>
+    <h4 style="margin-top:18px">Sort by</h4>
+    <select id="sort">
+      <option value="featured">Featured</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+      <option value="rating">Best rated</option>
+      <option value="squish">Most squished</option>
+    </select>
+  </aside>
 
-<div class="grid">
-  <div class="card">
-    <div class="pic">
-      <svg width="170" height="150" viewBox="0 0 170 150">
-        <defs>
-          <radialGradient id="meat" cx="40%" cy="35%" r="70%">
-            <stop offset="0" stop-color="#ffb0a8"/><stop offset="0.6" stop-color="#c8433b"/><stop offset="1" stop-color="#6a1714"/>
-          </radialGradient>
-        </defs>
-        <path d="M18 80 Q20 25 85 22 Q150 25 152 80 Q150 130 85 132 Q20 130 18 80 Z" fill="url(#meat)"/>
-        <path d="M40 60 Q60 52 75 62 M95 90 Q115 82 130 95 M60 105 Q80 98 98 108" stroke="#fff3e8" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
-        <path d="M40 60 Q60 52 75 62" stroke="#fff3e8" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
-      </svg>
-    </div>
-    <h2>Wagyu Wonder Beef</h2>
-    <div class="desc">Marbled so much it looks like a map of the galaxy. Served with a small pretend fork.</div>
-    <div class="price">250 Jojo Coins</div>
-    <button class="btn" data-name="Wagyu Wonder Beef" data-price="250">Add to basket</button>
-  </div>
-
-  <div class="card">
-    <div class="pic">
-      <svg id="dumpling" class="squish" width="170" height="150" viewBox="0 0 170 150">
-        <defs>
-          <radialGradient id="dough" cx="40%" cy="35%" r="70%">
-            <stop offset="0" stop-color="#fffbe9"/><stop offset="0.7" stop-color="#f4e2b4"/><stop offset="1" stop-color="#d9b86e"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="85" cy="90" rx="70" ry="46" fill="url(#dough)" stroke="#c9a456" stroke-width="3"/>
-        <path d="M30 86 Q45 60 62 80 Q78 56 94 80 Q110 58 126 80 Q140 64 150 86" stroke="#c9a456" stroke-width="3" fill="none"/>
-        <ellipse cx="70" cy="74" rx="14" ry="7" fill="#fff" opacity="0.6"/>
-        <circle cx="120" cy="104" r="5" fill="#fff5c4" opacity="0.9"/>
-        <rect x="74" y="60" width="22" height="8" rx="3" fill="#ffe27a" opacity="0.8"/>
-      </svg>
-    </div>
-    <h2>Squishy Salted Butter Dumplings</h2>
-    <div class="desc">Squish them! They bounce back. Salty, buttery and very soft. Click the dumpling to squish it.</div>
-    <div class="price">40 Jojo Coins</div>
-    <button class="btn" data-name="Squishy Salted Butter Dumplings" data-price="40">Add to basket</button>
-    <div class="hint" id="squishHint">Squished 0 times</div>
-  </div>
+  <main>
+    <div class="top"><b id="heading">All squishy things</b><span id="showing" style="color:#6b7388;font-size:14px"></span></div>
+    <div class="grid" id="grid"></div>
+  </main>
 </div>
 
-<div id="basket">
-  <h3>Your basket</h3>
-  <div id="lines">Your basket is empty.</div>
-  <p><b>Total: <span id="total">0</span> Jojo Coins</b></p>
-  <button class="btn" id="checkout">Pretend checkout</button>
-  <p class="hint" id="checkoutMsg"></p>
+<div class="drawer" id="drawer">
+  <header>
+    <b style="font-size:18px">Your basket</b>
+    <span style="flex:1"></span>
+    <button class="close" id="closeBasket">&times;</button>
+  </header>
+  <div class="body" id="lines"></div>
+  <div class="foot">
+    <div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:10px"><span>Total</span><span><span id="total">0</span> Jojo Coins</span></div>
+    <button id="checkout">Pretend checkout</button>
+    <p id="checkoutMsg" style="font-size:13px;color:#6b7388;text-align:center"></p>
+  </div>
 </div>
-
-<footer>
-  Jojotemutrust is a made-up school project shop. No real products, no real payments, no real money.
-</footer>
-
-<div class="toast" id="toast">Added to basket!</div>
+<div id="veil"></div>
+<div class="toast" id="toast"></div>
+<footer>Jojotemutrust is a made-up school project shop. No real products, no real payments, no real money.</footer>
 
 <script>
-  const basket = [];
-  let squishes = 0;
-  const $ = id => document.getElementById(id);
-  function toast(msg) {
-    const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
-    clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1400);
-  }
-  function render() {
-    const count = basket.reduce((n, i) => n + i.qty, 0);
-    $('count').textContent = count;
-    const total = basket.reduce((n, i) => n + i.qty * i.price, 0);
-    $('total').textContent = total;
-    $('lines').innerHTML = basket.length
-      ? basket.map(i => `${i.qty} x ${i.name} = ${i.qty * i.price} Jojo Coins`).join('<br>')
-      : 'Your basket is empty.';
-  }
-  document.querySelectorAll('button[data-name]').forEach(b => {
-    b.addEventListener('click', () => {
-      const name = b.dataset.name, price = +b.dataset.price;
-      const item = basket.find(i => i.name === name);
-      if (item) item.qty++; else basket.push({ name, price, qty: 1 });
-      render(); toast('Added: ' + name);
-    });
+// ---------- product pictures: each shape is drawn in SVG ----------
+const SHAPES = {
+  dumpling: (c) => `<ellipse cx="75" cy="92" rx="60" ry="40" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <path d="M28 88 Q42 66 56 84 Q70 62 84 84 Q98 62 112 84 Q126 68 124 88" stroke="${c[1]}" stroke-width="3" fill="none"/>
+    <ellipse cx="60" cy="78" rx="12" ry="6" fill="#fff" opacity=".55"/>`,
+  blob: (c) => `<path d="M30 70 Q28 28 75 30 Q122 28 120 72 Q124 120 75 120 Q26 120 30 70 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="58" cy="66" r="6" fill="#222"/><circle cx="94" cy="66" r="6" fill="#222"/>
+    <path d="M62 86 Q76 96 90 86" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="75" cy="50" rx="18" ry="7" fill="#fff" opacity=".5"/>`,
+  bread: (c) => `<path d="M22 100 Q18 60 50 52 Q75 36 100 52 Q132 60 128 100 Q126 116 75 116 Q24 116 22 100 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <path d="M48 62 L60 84 M74 56 L78 82 M100 62 L92 84" stroke="${c[1]}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  donut: (c) => `<circle cx="75" cy="75" r="50" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="75" cy="75" r="18" fill="#eef2f8"/>
+    <path d="M40 60 q10 -10 20 0 M95 90 q10 -10 20 0 M104 56 q8 -6 14 2" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+    <circle cx="52" cy="92" r="4" fill="#ff5b7f"/><circle cx="110" cy="58" r="4" fill="#4fd1ff"/><circle cx="98" cy="108" r="4" fill="#ffe066"/>`,
+  mochi: (c) => `<circle cx="75" cy="78" r="46" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="58" cy="66" r="4" fill="#333"/><circle cx="92" cy="66" r="4" fill="#333"/>
+    <ellipse cx="75" cy="88" rx="8" ry="5" fill="#ff8fa3"/>
+    <circle cx="54" cy="46" r="3" fill="#fff" opacity=".6"/>`,
+  cupcake: (c) => `<path d="M40 92 L52 130 L98 130 L110 92 Z" fill="${c[1]}"/>
+    <path d="M30 92 Q34 58 75 56 Q116 58 120 92 Z" fill="${c[0]}" stroke="${c[2]}" stroke-width="2"/>
+    <path d="M38 78 Q48 50 62 70 Q76 40 90 70 Q104 50 112 78" fill="${c[0]}"/>
+    <circle cx="75" cy="40" r="7" fill="#ff5b7f"/>`,
+  cheese: (c) => `<path d="M24 118 L28 60 Q75 34 126 58 L124 118 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="60" cy="84" r="8" fill="${c[1]}" opacity=".5"/><circle cx="98" cy="96" r="6" fill="${c[1]}" opacity=".5"/><circle cx="84" cy="70" r="5" fill="${c[1]}" opacity=".5"/>`,
+  steak: (c) => `<path d="M26 78 Q24 40 75 38 Q126 40 124 80 Q126 122 75 122 Q24 122 26 78 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <path d="M40 66 Q60 56 76 68 M92 92 Q112 84 118 100 M56 102 Q76 96 92 108" stroke="#fff3e8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>`,
+  pancake: (c) => `<ellipse cx="75" cy="112" rx="58" ry="14" fill="${c[1]}"/>
+    <ellipse cx="75" cy="94" rx="58" ry="14" fill="${c[0]}"/>
+    <ellipse cx="75" cy="76" rx="56" ry="14" fill="${c[0]}"/>
+    <ellipse cx="75" cy="60" rx="50" ry="12" fill="${c[0]}"/>
+    <path d="M60 52 Q75 40 90 52" stroke="${c[2]}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  sushi: (c) => `<ellipse cx="75" cy="92" rx="56" ry="30" fill="#fff8f0" stroke="#ddd" stroke-width="2"/>
+    <rect x="28" y="72" width="94" height="30" rx="14" fill="${c[0]}"/>
+    <rect x="48" y="72" width="54" height="30" rx="10" fill="${c[1]}" opacity=".9"/>
+    <circle cx="66" cy="74" r="3" fill="#fff"/>`,
+  bun: (c) => `<path d="M26 92 Q26 58 75 58 Q124 58 124 92 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <rect x="28" y="92" width="94" height="14" rx="7" fill="${c[1]}"/>
+    <circle cx="58" cy="72" r="2.5" fill="#fff"/><circle cx="76" cy="66" r="2.5" fill="#fff"/><circle cx="96" cy="74" r="2.5" fill="#fff"/>`,
+  cookie: (c) => `<circle cx="75" cy="78" r="50" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="60" cy="66" r="6" fill="#4a2a14"/><circle cx="92" cy="84" r="7" fill="#4a2a14"/><circle cx="80" cy="60" r="5" fill="#4a2a14"/><circle cx="58" cy="96" r="5" fill="#4a2a14"/>`,
+};
+const ALL = [
+  { id: 1,  name: 'Salted Butter Dumplings (squishy)', cat: 'Dumplings', shape: 'dumpling', c: ['#fff3c9','#c9a456'], price: 40,  rating: 4.9, n: 812, badge: 'Bestseller', squish: 0 },
+  { id: 2,  name: 'Wagyu Wonder Beef (pretend)', cat: 'Meat', shape: 'steak', c: ['#e9756b','#7a1d18'], price: 250, rating: 4.8, n: 96,  badge: 'Premium', squish: 0 },
+  { id: 3,  name: 'Blob Buddy the Gummy Blob', cat: 'Blobs', shape: 'blob', c: ['#9ff0ff','#2a8fd6'], price: 35, rating: 4.6, n: 455, badge: '', squish: 0 },
+  { id: 4,  name: 'Cloud Loaf Bread', cat: 'Bread', shape: 'bread', c: ['#ffe0a3','#c8913b'], price: 28, rating: 4.7, n: 233, badge: 'New', squish: 0 },
+  { id: 5,  name: 'Rainbow Sprinkle Donut', cat: 'Sweets', shape: 'donut', c: ['#ffb3d1','#e0568c'], price: 22, rating: 4.5, n: 610, badge: '', squish: 0 },
+  { id: 6,  name: 'Strawberry Mochi Pal', cat: 'Sweets', shape: 'mochi', c: ['#ffd0dc','#e07b98'], price: 18, rating: 4.9, n: 1204, badge: 'Bestseller', squish: 0 },
+  { id: 7,  name: 'Triple Berry Cupcake', cat: 'Sweets', shape: 'cupcake', c: ['#fff2f7','#ff7aa2','#f0c0d0'], price: 26, rating: 4.4, n: 180, badge: '', squish: 0 },
+  { id: 8,  name: 'Moon Cheese Wedge', cat: 'Cheese', shape: 'cheese', c: ['#ffe27a','#d9a520'], price: 30, rating: 4.3, n: 92, badge: '', squish: 0 },
+  { id: 9,  name: 'Fluffy Stack Pancakes', cat: 'Breakfast', shape: 'pancake', c: ['#f7d08a','#c98a2e','#8a5a1a'], price: 24, rating: 4.7, n: 377, badge: 'New', squish: 0 },
+  { id: 10, name: 'Tuna Dream Sushi Roll', cat: 'Sushi', shape: 'sushi', c: ['#ff8a6b','#ffb38a'], price: 33, rating: 4.2, n: 64, badge: '', squish: 0 },
+  { id: 11, name: 'Honey Dinner Bun', cat: 'Bread', shape: 'bun', c: ['#ffd88a','#e5a040'], price: 16, rating: 4.6, n: 402, badge: '', squish: 0 },
+  { id: 12, name: 'Choc-Chip Cookie Crumb', cat: 'Sweets', shape: 'cookie', c: ['#e8b77a','#b07d3e'], price: 19, rating: 4.8, n: 720, badge: 'Bestseller', squish: 0 },
+  { id: 13, name: 'Cloudy Bao Dumpling', cat: 'Dumplings', shape: 'dumpling', c: ['#fffdf6','#c9c0a8'], price: 38, rating: 4.5, n: 129, badge: '', squish: 0 },
+  { id: 14, name: 'Pudding Pal Blob (Mint)', cat: 'Blobs', shape: 'blob', c: ['#c9ffe0','#3bb56a'], price: 32, rating: 4.1, n: 58, badge: '', squish: 0 },
+  { id: 15, name: 'Galaxy Donut Deluxe', cat: 'Sweets', shape: 'donut', c: ['#7a6cff','#2a2480'], price: 29, rating: 4.9, n: 336, badge: 'New', squish: 0 },
+  { id: 16, name: 'Mochi Mini Bunny', cat: 'Sweets', shape: 'mochi', c: ['#e8f2ff','#8fb5e8'], price: 21, rating: 4.4, n: 275, badge: '', squish: 0 },
+  { id: 17, name: 'Tiny Toast Bread', cat: 'Bread', shape: 'bread', c: ['#f5deb0','#b8843e'], price: 14, rating: 4.0, n: 49, badge: '', squish: 0 },
+  { id: 18, name: 'Golden Cheese Round', cat: 'Cheese', shape: 'cheese', c: ['#fff0a0','#e0b030'], price: 36, rating: 4.6, n: 141, badge: '', squish: 0 },
+  { id: 19, name: 'Maple Waffle Pancake', cat: 'Breakfast', shape: 'pancake', c: ['#f2c27a','#c58b3a','#b06a22'], price: 27, rating: 4.3, n: 88, badge: '', squish: 0 },
+  { id: 20, name: 'Salmon Rocket Sushi', cat: 'Sushi', shape: 'sushi', c: ['#ff9a7a','#ffc2a6'], price: 35, rating: 4.7, n: 201, badge: 'New', squish: 0 },
+  { id: 21, name: 'Galactic Blob Jelly', cat: 'Blobs', shape: 'blob', c: ['#d9a8ff','#7a3fd0'], price: 34, rating: 4.8, n: 615, badge: 'Bestseller', squish: 0 },
+  { id: 22, name: 'Chocolate Chip Pillow Cookie', cat: 'Sweets', shape: 'cookie', c: ['#d7a46b','#8b5a2b'], price: 17, rating: 4.2, n: 90, badge: '', squish: 0 },
+  { id: 23, name: 'Garlic Butter Bao', cat: 'Dumplings', shape: 'dumpling', c: ['#ffe9a8','#c08a2e'], price: 42, rating: 4.6, n: 214, badge: 'New', squish: 0 },
+  { id: 24, name: 'Bread Bun Hugger', cat: 'Bread', shape: 'bun', c: ['#ffe9c2','#c99a5a'], price: 20, rating: 4.5, n: 170, badge: '', squish: 0 },
+];
+const CATS = ['All', ...new Set(ALL.map(p => p.cat))];
+const basket = {};
+let cat = 'All', query = '', sortBy = 'featured';
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+function svgFor(p, size) {
+  return `<svg viewBox="0 0 150 150" width="${size}" height="${size}" aria-hidden="true">${SHAPES[p.shape](p.c)}</svg>`;
+}
+function stars(r) {
+  const full = Math.round(r * 2) / 2; let s = '';
+  for (let i = 1; i <= 5; i++) s += full >= i ? '★' : (full >= i - 0.5 ? '⯪' : '☆');
+  return s;
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1500);
+}
+
+function renderCats() {
+  $('cats').innerHTML = CATS.map(c => `<button class="cat ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  $('cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { cat = b.dataset.cat; renderCats(); renderGrid(); });
+}
+
+function visible() {
+  let list = ALL.filter(p => (cat === 'All' || p.cat === cat) && (!query || (p.name + ' ' + p.cat).toLowerCase().includes(query.toLowerCase())));
+  const sorters = {
+    featured: (a, b) => a.id - b.id,
+    low: (a, b) => a.price - b.price,
+    high: (a, b) => b.price - a.price,
+    rating: (a, b) => b.rating - a.rating,
+    squish: (a, b) => b.squish - a.squish,
+  };
+  return list.sort(sorters[sortBy]);
+}
+
+function renderGrid() {
+  const list = visible();
+  $('heading').textContent = cat === 'All' ? 'All squishy things' : cat;
+  $('showing').textContent = list.length + ' products';
+  $('grid').innerHTML = list.length ? list.map(p => `
+    <div class="card">
+      <div class="pic" data-id="${p.id}" title="Click me to squish!">
+        ${p.badge ? `<span class="badge ${p.badge === 'New' ? 'new' : ''}">${esc(p.badge)}</span>` : ''}
+        ${svgFor(p, 150)}
+      </div>
+      <div class="info">
+        <div class="name">${esc(p.name)}</div>
+        <div class="stars">${stars(p.rating)} <span>${p.rating} (${p.n})</span></div>
+        <div class="price">${p.price} <small>Jojo Coins</small></div>
+        <div class="squish-count" id="sq${p.id}">Squished ${p.squish} time${p.squish === 1 ? '' : 's'}</div>
+        <button class="add" data-id="${p.id}">Add to basket</button>
+      </div>
+    </div>`).join('') : `<div class="empty">Nothing found. Try another search or category.</div>`;
+  document.querySelectorAll('.pic').forEach(el => el.onclick = () => {
+    const p = ALL.find(x => x.id == el.dataset.id);
+    p.squish++;
+    el.classList.remove('squish'); void el.offsetWidth; el.classList.add('squish');
+    $('sq' + p.id).textContent = `Squished ${p.squish} time${p.squish === 1 ? '' : 's'}`;
+    if (p.squish === 25) toast(`${p.name}: 25 squishes! Squish champion!`);
   });
-  $('dumpling').addEventListener('click', () => {
-    squishes++;
-    $('squishHint').textContent = 'Squished ' + squishes + ' time' + (squishes === 1 ? '' : 's') + '!';
-    if (squishes === 10) toast('10 squishes! You are a squish champion.');
+  document.querySelectorAll('.add').forEach(b => b.onclick = () => {
+    const id = b.dataset.id; basket[id] = (basket[id] || 0) + 1;
+    renderBasket(); toast('Added to basket: ' + ALL.find(x => x.id == id).name);
   });
-  $('cartBtn').addEventListener('click', () => {
-    $('basket').style.display = $('basket').style.display === 'block' ? 'none' : 'block';
+}
+
+function renderBasket() {
+  const ids = Object.keys(basket);
+  const count = ids.reduce((n, id) => n + basket[id], 0);
+  const total = ids.reduce((n, id) => n + basket[id] * ALL.find(x => x.id == id).price, 0);
+  $('count').textContent = count; $('total').textContent = total;
+  $('lines').innerHTML = ids.length ? ids.map(id => {
+    const p = ALL.find(x => x.id == id);
+    return `<div class="line"><div class="mini">${svgFor(p, 52)}</div><div class="lname">${esc(p.name)}<br><small style="color:#6b7388">${p.price} each</small></div>
+      <div class="qty"><button data-d="-1" data-id="${id}">−</button><span>${basket[id]}</span><button data-d="1" data-id="${id}">+</button></div></div>`;
+  }).join('') : '<p style="color:#6b7388">Your basket is empty. Go squish something!</p>';
+  $('lines').querySelectorAll('.qty button').forEach(b => b.onclick = () => {
+    const id = b.dataset.id; basket[id] += +b.dataset.d;
+    if (basket[id] <= 0) delete basket[id];
+    renderBasket();
   });
-  $('checkout').addEventListener('click', () => {
-    $('checkoutMsg').textContent = basket.length
-      ? 'Pretend order placed! Nothing was bought. Enjoy your imaginary dumplings.'
-      : 'Add something to your basket first.';
-  });
-  render();
+  $('checkoutMsg').textContent = '';
+}
+
+function openBasket(on) { $('drawer').classList.toggle('open', on); $('veil').classList.toggle('on', on); }
+$('openBasket').onclick = () => openBasket(true);
+$('closeBasket').onclick = () => openBasket(false);
+$('veil').onclick = () => openBasket(false);
+$('checkout').onclick = () => {
+  $('checkoutMsg').textContent = Object.keys(basket).length
+    ? 'Pretend order placed! Nothing was bought. Enjoy your imaginary squishies.'
+    : 'Add something to your basket first.';
+};
+$('q').oninput = e => { query = e.target.value.trim(); renderGrid(); };
+$('go').onclick = () => { query = $('q').value.trim(); renderGrid(); };
+$('sort').onchange = e => { sortBy = e.target.value; renderGrid(); };
+
+renderCats(); renderGrid(); renderBasket();
 </script>
 </body>
 </html>
