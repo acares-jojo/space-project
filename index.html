@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Jojotemutrust is a pretend online shop for made-up treats: wagyu beef and squishy salted butter dumplings. Click a squishy dumpling to squish it, add items to a pretend basket, and see the joke checkout. It is a fun, fake school project shop with Jojo Coins, no real money and no payment.">
+<title>Jojotemutrust - the pretend shop</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #0b1538; color: #eaf4ff; min-height: 100vh; }
+  header { background: #142356; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #4fd1ff; flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 26px; font-weight: bold; color: #7ff7ff; letter-spacing: 1px; }
+  .cart { background: #ffcf5a; color: #0b1538; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; border: none; font-size: 16px; }
+  .banner { text-align: center; padding: 26px 16px 8px; }
+  .banner h1 { margin: 0 0 6px; font-size: 34px; }
+  .banner p { margin: 0; color: #9ad7ff; }
+  .fake { display: inline-block; margin-top: 12px; background: #ff5577; color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; padding: 24px; max-width: 1000px; margin: 0 auto; }
+  .card { background: #142356; border-radius: 16px; padding: 18px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+  .card h2 { font-size: 20px; margin: 8px 0 4px; }
+  .card .desc { color: #bcd7f5; font-size: 14px; min-height: 52px; }
+  .price { color: #ffcf5a; font-weight: bold; font-size: 18px; margin: 8px 0; }
+  .pic { height: 170px; display: flex; align-items: center; justify-content: center; }
+  .btn { background: #4fd1ff; color: #0b1538; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px; }
+  .btn:hover { background: #9ff0ff; }
+  .squish { cursor: pointer; transition: transform 0.15s; }
+  .squish:active { transform: scale(0.8, 0.6); }
+  .hint { font-size: 13px; color: #9ad7ff; margin-top: 6px; }
+  #basket { max-width: 600px; margin: 0 auto 30px; background: #142356; border-radius: 16px; padding: 16px 22px; display: none; }
+  #basket h3 { margin-top: 0; }
+  footer { text-align: center; color: #6f8bc0; font-size: 13px; padding: 20px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #ffcf5a; color: #0b1538; padding: 12px 18px; border-radius: 12px; font-weight: bold; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">JOJOTEMUTRUST</div>
+  <button class="cart" id="cartBtn">Basket (<span id="count">0</span>)</button>
+</header>
+
+<section class="banner">
+  <h1>Welcome to the Pretend Shop!</h1>
+  <p>Premium treats that do not exist. Paid in Jojo Coins (not real money).</p>
+  <span class="fake">JOKE SHOP - NOTHING IS REALLY FOR SALE</span>
+</section>
+
+<div class="grid">
+  <div class="card">
+    <div class="pic">
+      <svg width="170" height="150" viewBox="0 0 170 150">
+        <defs>
+          <radialGradient id="meat" cx="40%" cy="35%" r="70%">
+            <stop offset="0" stop-color="#ffb0a8"/><stop offset="0.6" stop-color="#c8433b"/><stop offset="1" stop-color="#6a1714"/>
+          </radialGradient>
+        </defs>
+        <path d="M18 80 Q20 25 85 22 Q150 25 152 80 Q150 130 85 132 Q20 130 18 80 Z" fill="url(#meat)"/>
+        <path d="M40 60 Q60 52 75 62 M95 90 Q115 82 130 95 M60 105 Q80 98 98 108" stroke="#fff3e8" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
+        <path d="M40 60 Q60 52 75 62" stroke="#fff3e8" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
+      </svg>
+    </div>
+    <h2>Wagyu Wonder Beef</h2>
+    <div class="desc">Marbled so much it looks like a map of the galaxy. Served with a small pretend fork.</div>
+    <div class="price">250 Jojo Coins</div>
+    <button class="btn" data-name="Wagyu Wonder Beef" data-price="250">Add to basket</button>
+  </div>
+
+  <div class="card">
+    <div class="pic">
+      <svg id="dumpling" class="squish" width="170" height="150" viewBox="0 0 170 150">
+        <defs>
+          <radialGradient id="dough" cx="40%" cy="35%" r="70%">
+            <stop offset="0" stop-color="#fffbe9"/><stop offset="0.7" stop-color="#f4e2b4"/><stop offset="1" stop-color="#d9b86e"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="85" cy="90" rx="70" ry="46" fill="url(#dough)" stroke="#c9a456" stroke-width="3"/>
+        <path d="M30 86 Q45 60 62 80 Q78 56 94 80 Q110 58 126 80 Q140 64 150 86" stroke="#c9a456" stroke-width="3" fill="none"/>
+        <ellipse cx="70" cy="74" rx="14" ry="7" fill="#fff" opacity="0.6"/>
+        <circle cx="120" cy="104" r="5" fill="#fff5c4" opacity="0.9"/>
+        <rect x="74" y="60" width="22" height="8" rx="3" fill="#ffe27a" opacity="0.8"/>
+      </svg>
+    </div>
+    <h2>Squishy Salted Butter Dumplings</h2>
+    <div class="desc">Squish them! They bounce back. Salty, buttery and very soft. Click the dumpling to squish it.</div>
+    <div class="price">40 Jojo Coins</div>
+    <button class="btn" data-name="Squishy Salted Butter Dumplings" data-price="40">Add to basket</button>
+    <div class="hint" id="squishHint">Squished 0 times</div>
+  </div>
+</div>
+
+<div id="basket">
+  <h3>Your basket</h3>
+  <div id="lines">Your basket is empty.</div>
+  <p><b>Total: <span id="total">0</span> Jojo Coins</b></p>
+  <button class="btn" id="checkout">Pretend checkout</button>
+  <p class="hint" id="checkoutMsg"></p>
+</div>
+
+<footer>
+  Jojotemutrust is a made-up school project shop. No real products, no real payments, no real money.
+</footer>
+
+<div class="toast" id="toast">Added to basket!</div>
+
+<script>
+  const basket = [];
+  let squishes = 0;
+  const $ = id => document.getElementById(id);
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.style.opacity = 1;
+    clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1400);
+  }
+  function render() {
+    const count = basket.reduce((n, i) => n + i.qty, 0);
+    $('count').textContent = count;
+    const total = basket.reduce((n, i) => n + i.qty * i.price, 0);
+    $('total').textContent = total;
+    $('lines').innerHTML = basket.length
+      ? basket.map(i => `${i.qty} x ${i.name} = ${i.qty * i.price} Jojo Coins`).join('<br>')
+      : 'Your basket is empty.';
+  }
+  document.querySelectorAll('button[data-name]').forEach(b => {
+    b.addEventListener('click', () => {
+      const name = b.dataset.name, price = +b.dataset.price;
+      const item = basket.find(i => i.name === name);
+      if (item) item.qty++; else basket.push({ name, price, qty: 1 });
+      render(); toast('Added: ' + name);
+    });
+  });
+  $('dumpling').addEventListener('click', () => {
+    squishes++;
+    $('squishHint').textContent = 'Squished ' + squishes + ' time' + (squishes === 1 ? '' : 's') + '!';
+    if (squishes === 10) toast('10 squishes! You are a squish champion.');
+  });
+  $('cartBtn').addEventListener('click', () => {
+    $('basket').style.display = $('basket').style.display === 'block' ? 'none' : 'block';
+  });
+  $('checkout').addEventListener('click', () => {
+    $('checkoutMsg').textContent = basket.length
+      ? 'Pretend order placed! Nothing was bought. Enjoy your imaginary dumplings.'
+      : 'Add something to your basket first.';
+  });
+  render();
+</script>
+</body>
+</html>

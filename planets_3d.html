@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="claude:search" content="Solar System 3D is an interactive animated model of the Sun and the eight planets orbiting in 3D, with the Moon circling Earth. Drag to spin the view, scroll to zoom, pause or change speed, and click a planet to read a fact about it. A space education page for kids.">
+<title>Solar System 3D - drag to spin, scroll to zoom</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040e; overflow: hidden; font-family: Arial, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  #panel { position: fixed; left: 14px; top: 14px; color: #dbe9ff; background: rgba(5,8,26,0.6);
+           padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  button { background: #1c2a5e; color: #fff; border: 1px solid #4fd1ff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  #info { position: fixed; right: 14px; bottom: 12px; color: #9ad7ff; font-size: 14px; background: rgba(5,8,26,0.6); padding: 8px 12px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="panel">
+  <b>Solar System 3D</b><br>
+  Drag to spin the view &middot; Scroll to zoom<br>
+  Speed <input id="speed" type="range" min="0" max="3" step="0.1" value="1" style="vertical-align:middle;width:120px">
+  <button id="pause">Pause</button>
+</div>
+<div id="info">Click a planet to learn about it</div>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H;
+function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; W = innerWidth; H = innerHeight; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+addEventListener('resize', resize); resize();
+
+// ---- the solar system (distances are squashed so everything fits; sizes are not to scale) ----
+const BODIES = [
+  { name: 'Mercury', r: 5,  orbit: 90,  speed: 1.6,  color: [170,160,150], info: 'Closest planet to the Sun. A year lasts only 88 Earth days.' },
+  { name: 'Venus',   r: 9,  orbit: 130, speed: 1.2,  color: [230,200,130], info: 'Hottest planet! Thick clouds trap the heat.' },
+  { name: 'Earth',   r: 10, orbit: 180, speed: 1.0,  color: [60,130,220],  info: 'Our home. The only planet we know with life.', moon: true },
+  { name: 'Mars',    r: 7,  orbit: 230, speed: 0.8,  color: [200,90,60],   info: 'The Red Planet. It has the tallest volcano in the solar system.' },
+  { name: 'Jupiter', r: 26, orbit: 320, speed: 0.45, color: [210,160,110], info: 'The biggest planet. You could fit 1,300 Earths inside it!', bands: true, spot: true },
+  { name: 'Saturn',  r: 22, orbit: 400, speed: 0.35, color: [230,205,150], info: 'Famous for its rings made of ice and rock.', rings: true },
+  { name: 'Uranus',  r: 15, orbit: 470, speed: 0.25, color: [150,220,230], info: 'It spins on its side!' },
+  { name: 'Neptune', r: 15, orbit: 530, speed: 0.2,  color: [60,90,230],   info: 'The windiest planet, with winds faster than a jet plane.' },
+];
+const SUN = { r: 46 };
+
+// camera: yaw / pitch from dragging, zoom from scrolling
+let yaw = 0.4, pitch = -0.35, zoom = 0.82, paused = false, timeScale = 1;
+let dragging = false, lx = 0, ly = 0, moved = 0;
+const FOCAL = 900;
+let t = 0;
+const bodyAngle = BODIES.map((b, i) => i * 0.9);
+const moonAngle = 0;
+
+cv.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; moved = 0; });
+addEventListener('mouseup', () => dragging = false);
+addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  yaw += dx * 0.005; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy * 0.005));
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.4, Math.min(2.5, zoom * (e.deltaY > 0 ? 0.92 : 1.08))); }, { passive: false });
+document.getElementById('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Play' : 'Pause'; };
+document.getElementById('speed').oninput = e => timeScale = parseFloat(e.target.value);
+
+// 3D -> screen (rotate by yaw then pitch, then perspective)
+function project(x, y, z) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  let x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+  let y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+  const f = FOCAL * zoom / (FOCAL * zoom / 1 + z2 + 900);
+  const s = FOCAL * zoom / (900 + z2);
+  return { x: W / 2 + x1 * s, y: H / 2 + y2 * s, s, z: z2 };
+}
+
+// stars, drawn once in screen space
+const stars = Array.from({ length: 260 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, a: Math.random() }));
+
+function sphere(p, r, color, lightDir, extra) {
+  // soft 3D shading: light comes from the Sun's direction
+  const R = r * p.s;
+  const [cr, cg, cb] = color;
+  const g = ctx.createRadialGradient(p.x - R * lightDir.x * 0.45, p.y - R * lightDir.y * 0.45, R * 0.1, p.x, p.y, R);
+  g.addColorStop(0, `rgb(${Math.min(255,cr+60)},${Math.min(255,cg+60)},${Math.min(255,cb+60)})`);
+  g.addColorStop(0.7, `rgb(${cr},${cg},${cb})`);
+  g.addColorStop(1, `rgb(${cr*0.25|0},${cg*0.25|0},${cb*0.25|0})`);
+  ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+}
+
+function drawOrbit(radius, tilt) {
+  ctx.beginPath();
+  for (let i = 0; i <= 160; i++) {
+    const a = i / 160 * Math.PI * 2;
+    const q = project(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+    i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y);
+  }
+  ctx.strokeStyle = 'rgba(120,170,230,0.28)'; ctx.lineWidth = 1; ctx.stroke();
+}
+
+function sunDirFrom(p) {
+  const c = project(0, 0, 0);
+  const dx = c.x - p.x, dy = c.y - p.y, d = Math.hypot(dx, dy) || 1;
+  return { x: dx / d, y: dy / d };
+}
+
+let selected = null;
+cv.addEventListener('click', e => {
+  if (moved > 5) return;
+  let best = null, bd = 1e9;
+  for (const q of drawn) {
+    const d = Math.hypot(q.x - e.clientX, q.y - e.clientY) - q.R;
+    if (d < 14 && d < bd) { bd = d; best = q; }
+  }
+  selected = best ? best.body : null;
+  document.getElementById('info').textContent = selected ? `${selected.name}: ${selected.info}` : 'Click a planet to learn about it';
+});
+
+let drawn = [];
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (!paused) t += dt * timeScale;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = '#03040e'; ctx.fillRect(0, 0, W, H);
+  for (const s of stars) {
+    ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t * 0.8 + s.a * 9));
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // orbits
+  for (const b of BODIES) drawOrbit(b.orbit, 0);
+
+  // build the list of things to draw, then sort back-to-front (painter's algorithm)
+  const items = [];
+  items.push({ z: 0, draw() {
+    const c = project(0, 0, 0);
+    const g = ctx.createRadialGradient(c.x, c.y, SUN.r * c.s * 0.3, c.x, c.y, SUN.r * c.s * 2.6);
+    g.addColorStop(0, 'rgba(255,220,120,0.9)'); g.addColorStop(1, 'rgba(255,120,30,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, SUN.r * c.s * 2.6, 0, Math.PI * 2); ctx.fill();
+    sphere(c, SUN.r, [255, 190, 60], { x: 0, y: 0 });
+  }});
+
+  drawn = [];
+  BODIES.forEach((b, i) => {
+    const a = bodyAngle[i] + t * b.speed * 0.25;
+    const x = Math.cos(a) * b.orbit, z = Math.sin(a) * b.orbit, y = Math.sin(a * 2) * 6;
+    const p = project(x, y, z);
+    items.push({ z: p.z, draw() {
+      const R = b.r;
+      // rings are drawn behind the planet when they are on the far side
+      if (b.rings) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 0.32);
+        for (let k = 1.5; k < 2.6; k += 0.02) {
+          ctx.beginPath(); ctx.arc(0, 0, R * p.s * k, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(230,210,160,${0.3 + 0.2 * Math.sin(k * 40)})`; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        ctx.restore();
+      }
+      sphere(p, R, b.color, sunDirFrom(p));
+      if (b.bands) {
+        ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, R * p.s, 0, Math.PI * 2); ctx.clip();
+        for (let k = -4; k <= 4; k++) {
+          ctx.fillStyle = k % 2 ? 'rgba(160,100,60,0.35)' : 'rgba(255,230,190,0.25)';
+          ctx.fillRect(p.x - R * p.s, p.y + k * R * p.s * 0.18, R * p.s * 2, R * p.s * 0.1);
+        }
+        ctx.beginPath(); ctx.arc(p.x + R * p.s * 0.35, p.y + R * p.s * 0.25, R * p.s * 0.18, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(190,80,50,0.9)'; ctx.fill();
+        ctx.restore();
+      }
+      if (b.rings) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 0.32);
+        for (let k = 1.5; k < 2.6; k += 0.02) {
+          ctx.beginPath(); ctx.arc(0, 0, R * p.s * k, 0.05, Math.PI - 0.05);
+          ctx.strokeStyle = `rgba(230,210,160,${0.45 + 0.2 * Math.sin(k * 40)})`; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (b.moon) {
+        // the Moon circles Earth
+        const ma = t * 2.4;
+        const mx = x + Math.cos(ma) * 26, mz = z + Math.sin(ma) * 26;
+        const mp = project(mx, y, mz);
+        if (mp.z < p.z) { sphere(mp, 3, [200,200,205], sunDirFrom(mp)); }
+        ctx.beginPath();
+        for (let k = 0; k <= 60; k++) { const aa = k / 60 * Math.PI * 2; const q = project(x + Math.cos(aa) * 26, y, z + Math.sin(aa) * 26); k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+        ctx.strokeStyle = 'rgba(200,200,220,0.25)'; ctx.stroke();
+        if (mp.z >= p.z) { sphere(mp, 3, [200,200,205], sunDirFrom(mp)); }
+      }
+      // name label
+      ctx.font = '13px Arial'; ctx.fillStyle = '#cfe6ff'; ctx.textAlign = 'center';
+      ctx.fillText(b.name, p.x, p.y - R * p.s - 8);
+      drawn.push({ x: p.x, y: p.y, R: R * p.s + 4, body: b });
+    }});
+  });
+
+  items.sort((a, b) => a.z - b.z);
+  // the Sun must be drawn first, it is the furthest back (z is largest or smallest depending on side)
+  for (const it of items) it.draw();
+
+  if (selected) {
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
