@@ -147,6 +147,49 @@ const SHAPES = {
   bun: (c) => `<path d="M26 92 Q26 58 75 58 Q124 58 124 92 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
     <rect x="28" y="92" width="94" height="14" rx="7" fill="${c[1]}"/>
     <circle cx="58" cy="72" r="2.5" fill="#fff"/><circle cx="76" cy="66" r="2.5" fill="#fff"/><circle cx="96" cy="74" r="2.5" fill="#fff"/>`,
+  jar: (c) => `<rect x="44" y="52" width="62" height="78" rx="12" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <rect x="40" y="36" width="70" height="20" rx="6" fill="${c[1]}"/>
+    <rect x="54" y="78" width="42" height="26" rx="4" fill="#fff" opacity=".85"/>
+    <text x="75" y="96" text-anchor="middle" font-size="12" font-weight="bold" fill="${c[1]}">SPICE</text>`,
+  book: (c) => `<rect x="34" y="36" width="82" height="100" rx="6" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <rect x="46" y="36" width="8" height="100" fill="${c[1]}"/>
+    <rect x="62" y="56" width="40" height="8" rx="3" fill="#fff" opacity=".85"/>
+    <rect x="62" y="72" width="30" height="6" rx="3" fill="#fff" opacity=".6"/>
+    <circle cx="82" cy="104" r="10" fill="${c[1]}" opacity=".5"/>`,
+  bricks: (c) => `<rect x="30" y="84" width="90" height="34" rx="4" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"/>
+    <rect x="42" y="50" width="54" height="34" rx="4" fill="${c[1]}" stroke="${c[0]}" stroke-width="2"/>
+    ${[40,60,80,100].map(x => `<circle cx="${x+4}" cy="92" r="6" fill="${c[1]}" opacity=".7"/>`).join('')}
+    ${[52,72,92].map(x => `<circle cx="${x}" cy="58" r="6" fill="${c[0]}" opacity=".7"/>`).join('')}`,
+  costume: (c) => `<path d="M40 110 Q40 52 75 52 Q110 52 110 110 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="60" cy="84" r="7" fill="#222"/><circle cx="90" cy="84" r="7" fill="#222"/>
+    <path d="M62 100 Q75 110 88 100" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M44 62 L40 36 L58 52 M106 62 L110 36 L92 52" fill="${c[2]}"/>`,
+  hat: (c) => `<ellipse cx="75" cy="106" rx="56" ry="14" fill="${c[1]}"/>
+    <path d="M42 106 L48 50 Q75 30 102 50 L108 106 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <rect x="46" y="88" width="58" height="10" fill="${c[2]}"/>`,
+  rocket: (c) => `<path d="M75 22 Q98 60 98 98 L52 98 Q52 60 75 22 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="75" cy="68" r="10" fill="#9ff0ff" stroke="${c[1]}" stroke-width="3"/>
+    <path d="M52 84 L36 106 L52 104 Z M98 84 L114 106 L98 104 Z" fill="${c[1]}"/>
+    <path d="M66 100 Q75 130 84 100 Z" fill="#ffb84d"/>`,
+  planet: (c) => `<circle cx="75" cy="78" r="46" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <ellipse cx="75" cy="80" rx="66" ry="14" fill="none" stroke="${c[2]}" stroke-width="6" transform="rotate(-14 75 80)"/>
+    <circle cx="60" cy="66" r="8" fill="${c[1]}" opacity=".4"/><circle cx="92" cy="92" r="6" fill="${c[1]}" opacity=".4"/>`,
+  plush: (c) => `<circle cx="75" cy="78" r="44" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="44" cy="46" r="14" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/><circle cx="106" cy="46" r="14" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="60" cy="74" r="5" fill="#222"/><circle cx="90" cy="74" r="5" fill="#222"/>
+    <ellipse cx="75" cy="92" rx="10" ry="7" fill="${c[1]}"/>`,
+  sneaker: (c) => `<path d="M26 100 Q26 62 50 60 Q62 60 72 82 Q96 88 124 92 Q130 102 120 110 L30 110 Q24 108 26 100 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <rect x="28" y="104" width="96" height="8" rx="4" fill="${c[1]}"/>
+    <path d="M60 74 L76 88 M68 70 L84 84" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  bag: (c) => `<rect x="38" y="60" width="74" height="60" rx="8" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <path d="M56 60 Q56 36 75 36 Q94 36 94 60" fill="none" stroke="${c[1]}" stroke-width="5"/>
+    <circle cx="75" cy="92" r="9" fill="${c[1]}" opacity=".5"/>`,
+  plant: (c) => `<path d="M52 96 L60 130 L90 130 L98 96 Z" fill="${c[1]}"/>
+    <path d="M75 96 Q48 80 46 52 Q74 58 75 96 Z" fill="${c[0]}"/>
+    <path d="M75 96 Q102 80 104 52 Q76 58 75 96 Z" fill="${c[0]}"/>
+    <path d="M75 96 Q70 70 75 40 Q80 70 75 96 Z" fill="${c[2]}"/>`,
+  puzzle: (c) => `<path d="M34 46 H70 Q70 36 80 36 Q90 36 90 46 H116 V82 Q126 82 126 92 Q126 102 116 102 V116 H34 V102 Q24 102 24 92 Q24 82 34 82 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
+    <circle cx="75" cy="78" r="4" fill="${c[1]}" opacity=".5"/>`,
   cookie: (c) => `<circle cx="75" cy="78" r="50" fill="${c[0]}" stroke="${c[1]}" stroke-width="3"/>
     <circle cx="60" cy="66" r="6" fill="#4a2a14"/><circle cx="92" cy="84" r="7" fill="#4a2a14"/><circle cx="80" cy="60" r="5" fill="#4a2a14"/><circle cx="58" cy="96" r="5" fill="#4a2a14"/>`,
 };
@@ -175,6 +218,33 @@ const ALL = [
   { id: 22, name: 'Chocolate Chip Pillow Cookie', cat: 'Sweets', shape: 'cookie', c: ['#d7a46b','#8b5a2b'], price: 17, rating: 4.2, n: 90, badge: '', squish: 0 },
   { id: 23, name: 'Garlic Butter Bao', cat: 'Dumplings', shape: 'dumpling', c: ['#ffe9a8','#c08a2e'], price: 42, rating: 4.6, n: 214, badge: 'New', squish: 0 },
   { id: 24, name: 'Bread Bun Hugger', cat: 'Bread', shape: 'bun', c: ['#ffe9c2','#c99a5a'], price: 20, rating: 4.5, n: 170, badge: '', squish: 0 },
+  { id: 25, name: 'Cosmic Galaxy Spice Jar', cat: 'Seasonings', shape: 'jar', c: ['#ffd3a8','#c0582a'], price: 12, rating: 4.7, n: 318, badge: 'Bestseller', squish: 0 },
+  { id: 26, name: 'Smoky Dragon Pepper Blend', cat: 'Seasonings', shape: 'jar', c: ['#ffb3a0','#8a2a1a'], price: 14, rating: 4.4, n: 121, badge: '', squish: 0 },
+  { id: 27, name: 'Sweet Star Cinnamon Dust', cat: 'Seasonings', shape: 'jar', c: ['#f5d9b0','#b3701e'], price: 9, rating: 4.6, n: 207, badge: 'New', squish: 0 },
+  { id: 28, name: 'Mint Moon Herb Mix', cat: 'Seasonings', shape: 'jar', c: ['#cdfbe0','#2e9a68'], price: 11, rating: 4.3, n: 64, badge: '', squish: 0 },
+  { id: 29, name: 'The Little Galaxy Cookbook', cat: 'Cookbooks', shape: 'book', c: ['#ffd1e8','#c24a88'], price: 24, rating: 4.9, n: 530, badge: 'Bestseller', squish: 0 },
+  { id: 30, name: '100 Squishy Dumplings to Make', cat: 'Cookbooks', shape: 'book', c: ['#fff0c2','#c9a456'], price: 19, rating: 4.7, n: 281, badge: 'New', squish: 0 },
+  { id: 31, name: 'Desserts from Another Planet', cat: 'Cookbooks', shape: 'book', c: ['#cde6ff','#2a6fb3'], price: 22, rating: 4.5, n: 149, badge: '', squish: 0 },
+  { id: 32, name: 'Kids Easy Pancake Book', cat: 'Cookbooks', shape: 'book', c: ['#ffe9a8','#c98a2e'], price: 15, rating: 4.4, n: 97, badge: '', squish: 0 },
+  { id: 33, name: 'Mega Brick City Set (500 pieces)', cat: 'Building Bricks', shape: 'bricks', c: ['#ff5b4a','#ffd23a'], price: 65, rating: 4.9, n: 2104, badge: 'Bestseller', squish: 0 },
+  { id: 34, name: 'Space Station Brick Kit', cat: 'Building Bricks', shape: 'bricks', c: ['#4fd1ff','#dfe7ff'], price: 48, rating: 4.7, n: 877, badge: 'New', squish: 0 },
+  { id: 35, name: 'Little Builder Starter Bricks', cat: 'Building Bricks', shape: 'bricks', c: ['#7fe08a','#ffe27a'], price: 29, rating: 4.6, n: 432, badge: '', squish: 0 },
+  { id: 36, name: 'Dinosaur Brick Park', cat: 'Building Bricks', shape: 'bricks', c: ['#9b7dff','#ffb3d1'], price: 54, rating: 4.5, n: 201, badge: '', squish: 0 },
+  { id: 37, name: 'Astronaut Dress-Up Costume', cat: 'Costumes', shape: 'costume', c: ['#e8f2ff','#4a6fb3','#ffd23a'], price: 45, rating: 4.8, n: 612, badge: 'Bestseller', squish: 0 },
+  { id: 38, name: 'Dragon Wings Costume', cat: 'Costumes', shape: 'costume', c: ['#7fe08a','#2e7a40','#ffb84d'], price: 52, rating: 4.6, n: 188, badge: 'New', squish: 0 },
+  { id: 39, name: 'Wizard Hat and Cape', cat: 'Costumes', shape: 'hat', c: ['#3b2a7a','#ffd23a','#ff5b7f'], price: 27, rating: 4.4, n: 143, badge: '', squish: 0 },
+  { id: 40, name: 'Pirate Captain Hat', cat: 'Costumes', shape: 'hat', c: ['#2b2b2b','#444','#ff5b4a'], price: 18, rating: 4.2, n: 76, badge: '', squish: 0 },
+  { id: 41, name: 'Mini Rocket Toy', cat: 'Toys', shape: 'rocket', c: ['#f2f5ff','#4a6fb3'], price: 21, rating: 4.7, n: 329, badge: '', squish: 0 },
+  { id: 42, name: 'Glow-in-the-dark Planet Ball', cat: 'Toys', shape: 'planet', c: ['#ffb07a','#c24a1e','#ffd23a'], price: 16, rating: 4.8, n: 455, badge: 'Bestseller', squish: 0 },
+  { id: 43, name: 'Huggable Blue Bear Plush', cat: 'Toys', shape: 'plush', c: ['#9fd8ff','#3b7bc0'], price: 25, rating: 4.9, n: 967, badge: '', squish: 0 },
+  { id: 44, name: 'Bunny Squish Plush', cat: 'Toys', shape: 'plush', c: ['#fff0f6','#ff9ab8'], price: 23, rating: 4.7, n: 512, badge: 'New', squish: 0 },
+  { id: 45, name: 'Bright Sneakers Size 4-6', cat: 'Shoes and Bags', shape: 'sneaker', c: ['#ffffff','#4fd1ff'], price: 58, rating: 4.5, n: 240, badge: '', squish: 0 },
+  { id: 46, name: 'Dino Backpack', cat: 'Shoes and Bags', shape: 'bag', c: ['#7fe08a','#2e7a40'], price: 34, rating: 4.6, n: 311, badge: 'Bestseller', squish: 0 },
+  { id: 47, name: 'Star Lunch Bag', cat: 'Shoes and Bags', shape: 'bag', c: ['#ffd1e8','#c24a88'], price: 18, rating: 4.4, n: 129, badge: '', squish: 0 },
+  { id: 48, name: 'Mini Cactus Plant Pot', cat: 'Home and Garden', shape: 'plant', c: ['#6fd38a','#9c5b2e','#3e9e5a'], price: 13, rating: 4.3, n: 88, badge: '', squish: 0 },
+  { id: 49, name: 'Squishy Fern Plant', cat: 'Home and Garden', shape: 'plant', c: ['#7bd98c','#a7673a','#4aa35e'], price: 22, rating: 4.6, n: 166, badge: 'New', squish: 0 },
+  { id: 50, name: 'Starry Night Jigsaw Puzzle (500)', cat: 'Games and Puzzles', shape: 'puzzle', c: ['#2a3a7a','#7fb0ff'], price: 26, rating: 4.7, n: 205, badge: '', squish: 0 },
+  { id: 51, name: 'Dinosaur Jigsaw Puzzle (100)', cat: 'Games and Puzzles', shape: 'puzzle', c: ['#7fe08a','#2e7a40'], price: 12, rating: 4.5, n: 140, badge: '', squish: 0 },
 ];
 const CATS = ['All', ...new Set(ALL.map(p => p.cat))];
 const basket = {};
